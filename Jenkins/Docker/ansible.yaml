@@ -1,0 +1,24 @@
+---
+- name: Creating a user
+  hosts: ubuntu_server
+  gather_facts: yes
+  become: yes
+
+  tasks:
+    - name: Create a user
+      user:
+        name: john
+        state: present
+
+---
+
+- name: Create a directory
+  hosts: ubuntu_server
+  gather_facts: yes
+  become: yes
+
+  tasks:
+    - name: Create a directory
+      file:
+        path: /tmp/example
+        state: directory

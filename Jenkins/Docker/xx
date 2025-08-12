@@ -1,0 +1,29 @@
+FROM fedora:41
+
+# Install openssh-server
+RUN yum -y install openssh-server
+
+# Add remote_user, set password, and configure ssh
+RUN useradd remote_user && \
+    echo "1234" | passwd remote_user --stdin && \
+    mkdir /home/remote_user/.ssh && \
+    chmod 700 /home/remote_user/.ssh
+
+# Copy the SSH public key for authentication
+COPY remote-key.pub /home/remote_user/.ssh/authorized_keys
+
+# Set correct permissions
+RUN chown remote_user:remote_user /home/remote_user/.ssh && \
+    chmod 600 /home/remote_user/.ssh/authorized_keys
+
+# Install MySQL and Python dependencies
+RUN yum -y install mysql && \
+    yum -y install python3-pip && \
+    pip3 install --upgrade pip && \
+    pip3 install awscli
+
+# Run ssh-keygen to generate host keys
+RUN ssh-keygen -A
+
+# Set the SSH daemon to run in the background
+CMD /usr/sbin/sshd -D
